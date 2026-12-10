@@ -468,7 +468,7 @@ body.has-full{overflow:hidden}
 .calMsg2 b{font:700 13px var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .calMsg2 textarea{width:100%;resize:vertical;font:15px/1.5 var(--f-body);color:var(--fg);background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:10px 12px}
 .calMsg2 .cpy{background:var(--c1);border-color:var(--c1);color:#fff;font-size:13px;padding:7px 14px}
-.olk .cell.tiene{cursor:pointer}.olk .cell.tiene:hover{background:color-mix(in srgb,var(--c1) 4%,var(--panel))}
+.olk .grid7 .cell{cursor:pointer}.olk .grid7 .cell:hover{background:color-mix(in srgb,var(--c1) 4%,var(--panel))}
 .dexp{position:absolute;z-index:20;background:var(--panel);border:2px solid var(--c1);border-radius:12px;box-shadow:0 18px 50px rgba(4,20,50,.28);padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;transform-origin:var(--ox,50%) var(--oy,0)}
 .dexp .dh{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .dexp .dh b{display:block;font:800 17px var(--f-head)}.dexp .dh small{color:var(--muted);font-size:12.5px}
@@ -1025,7 +1025,7 @@ const DATA = {"actualizado":"2026-12-10","actualizado_hora":"15:57","ipc":[["201
     b.innerHTML=`<span class="bdot" aria-hidden="true"></span>`+(H.length?esc(H.length===1?L('Hoy: ','Today: ')+H[0].t:L(`Hoy: ${H.length} datos y eventos`,`Today: ${H.length} releases and events`)):L('Hoy sin datos ni eventos','Nothing scheduled today'));
     b.title=H.length?H.map(r=>r.t).join(' · '):L('Ver el calendario','Open the calendar');
     b.onclick=()=>{calMes=h.slice(0,7);show('cal');requestAnimationFrame(()=>{const c=document.querySelector(`#calOlk .cell[data-d="${h}"]`)||document.querySelector('#calOlk .ld.hoy');
-      if(c){c.scrollIntoView({block:'center'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');if(H.length>1&&c.classList.contains('cell'))diaExp(h,H,c);else{const ch=c.querySelector('.ch');if(ch)ch.focus({preventScroll:true})}}})}}
+      if(c){c.scrollIntoView({block:'center'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');if(c.classList.contains('cell'))diaExp(h,H,c);else{const ch=c.querySelector('.ch');if(ch)ch.focus({preventScroll:true})}}})}}
   // mensaje para enviar de un dato o evento (va dentro de su ficha)
   const capi=t=>t.charAt(0).toUpperCase()+t.slice(1);
   function datoMsg(x){const h=hoyBA(),d=x.fecha,t=(EN&&x.titulo_en)||x.titulo,p=(EN&&x.periodo_en)||x.periodo,pp=EN?p:p.charAt(0).toLowerCase()+p.slice(1),f=x.fuente==='Internacional'?'':` (${FUEN(x.fuente)})`,res=(EN&&x.resumen_en)||x.resumen;
@@ -1067,7 +1067,7 @@ const DATA = {"actualizado":"2026-12-10","actualizado_hora":"15:57","ipc":[["201
     const card=(r,j)=>{const dato=r.k==='dato',x=r.x,res=dato?((EN&&x.resumen_en)||x.resumen):'';
       const sub=dato?`${(EN&&x.periodo_en)||x.periodo} · ${FUEN(x.fuente)}${x.estimada?' · '+L('fecha estimada','estimated date'):''}`:[evLug(r.e),r.f!==r.f2?evRango(r.e):''].filter(Boolean).join(' · ');
       return `<button type="button" class="dcard${dato?'':' ev'}" data-j="${j}"><span class="kt">${dato?L('Dato económico','Economic data'):L('Evento','Event')}</span><span class="tt">${esc(r.t)}</span><small>${esc(sub)}</small>${res?`<span class="rs">${esc(res)}</span>`:''}<span class="ver">${L('Ver detalle y mensaje →','See details and message →')}</span></button>`};
-    ex.innerHTML=`<div class="dh"><span><b>${capi(dLargo(d))} ${+d.slice(8,10)} ${L('de','')} ${MESL[+d.slice(5,7)-1]}</b><small>${X.length} ${X.length===1?L('elemento','item'):L('elementos','items')}</small></span><button type="button" class="fsbtn" id="dX">${L('Cerrar','Close')}</button></div>${X.map(card).join('')}`;
+    ex.innerHTML=`<div class="dh"><span><b>${capi(dLargo(d))} ${+d.slice(8,10)} ${L('de','')} ${MESL[+d.slice(5,7)-1]}</b></span><button type="button" class="fsbtn" id="dX">${L('Cerrar','Close')}</button></div>${X.length?X.map(card).join(''):`<p class="note">${L('No hay datos ni eventos este día.','No releases or events on this day.')}</p>`}`;
     ex.style.left=left+'px';ex.style.width=W+'px';ex.style.top=(r.top-o.top)+'px';olk.appendChild(ex);
     const h=ex.offsetHeight;let top=r.top-o.top-8;if(top+h>o.height-8)top=Math.max(8,o.height-8-h);ex.style.top=top+'px';
     ex.style.setProperty('--ox',(r.left-o.left-left+r.width/2)+'px');ex.style.setProperty('--oy',(r.top-o.top-top+r.height/2)+'px');
@@ -1084,7 +1084,7 @@ const DATA = {"actualizado":"2026-12-10","actualizado_hora":"15:57","ipc":[["201
     const R=d=>T.filter(r=>enDia(r,d));const MAX=3;
     let cells=DSEM().map(t=>`<div class="dow">${t}</div>`).join('');
     dias.forEach(d=>{const X=R(d),fuera=d.slice(0,7)!==calMes,lbl=(d.slice(8,10)==='01'?`${+d.slice(8,10)} ${MES[+d.slice(5,7)-1]}`:d.slice(8,10));
-      cells+=`<div class="cell${fuera?' fuera':''}${d<h?' pas':''}${d===h?' hoy':''}${X.length?' tiene':''}" data-d="${d}"${X.length?` title="${esc(L('Tocá para ver el día','Click to open the day'))}"`:''}><span class="dn">${d===h?`<b>${+d.slice(8,10)}</b>`:lbl}</span>${X.slice(0,MAX).map((r,j)=>chip(r,j)).join('')}${X.length>MAX?`<button type="button" class="mas" data-mas="${d}">+${X.length-MAX} ${L('más','more')}</button>`:''}</div>`});
+      cells+=`<div class="cell${fuera?' fuera':''}${d<h?' pas':''}${d===h?' hoy':''}" data-d="${d}" title="${esc(L('Tocá para ver el día','Click to open the day'))}"><span class="dn">${d===h?`<b>${+d.slice(8,10)}</b>`:lbl}</span>${X.slice(0,MAX).map((r,j)=>chip(r,j)).join('')}${X.length>MAX?`<button type="button" class="mas" data-mas="${d}">+${X.length-MAX} ${L('más','more')}</button>`:''}</div>`});
     const enMes=dias.filter(d=>d.slice(0,7)===calMes&&R(d).length);
     const lista=enMes.length?enMes.map(d=>{const dt=new Date(d+'T12:00:00Z');return `<div class="ld${d===h?' hoy':''}" data-d="${d}"><span class="n"><span>${DIAS()[dt.getUTCDay()]}</span><b>${dt.getUTCDate()}</b></span><div>${R(d).map((r,j)=>chip(r,j)).join('')}</div></div>`}).join(''):`<div class="vac">${L('No hay datos ni eventos este mes.','No releases or events this month.')}</div>`;
     box.innerHTML=`<div class="bar"><button type="button" class="hoyb" id="calHoy">📅 ${L('Hoy','Today')}</button><button type="button" class="nav" id="calPrev" aria-label="${L('Mes anterior','Previous month')}">˄</button><button type="button" class="nav" id="calNext" aria-label="${L('Mes siguiente','Next month')}">˅</button><h3>${MESL[m-1]} ${y}</h3>`
@@ -1092,9 +1092,7 @@ const DATA = {"actualizado":"2026-12-10","actualizado_hora":"15:57","ipc":[["201
     const mv=n=>{const d=new Date(Date.UTC(y,m-1+n,1));calMes=d.toISOString().slice(0,7);drawCal()};
     $('calPrev').onclick=()=>mv(-1);$('calNext').onclick=()=>mv(1);$('calHoy').onclick=()=>{calMes=h.slice(0,7);drawCal()};
     expCerrar();
-    box.querySelectorAll('.grid7 .cell[data-d]').forEach(c=>{const d=c.dataset.d,X=R(d);c.querySelectorAll('.ch').forEach(b=>b.onclick=e=>{e.stopPropagation();abrir(X[+b.dataset.j],b)});
-      const ms=c.querySelector('[data-mas]');if(ms)ms.onclick=e=>{e.stopPropagation();diaExp(d,X,c)};
-      if(X.length)c.onclick=()=>{if(X.length===1)abrir(X[0],c);else diaExp(d,X,c)}});
+    box.querySelectorAll('.grid7 .cell[data-d]').forEach(c=>{const d=c.dataset.d,X=R(d);c.onclick=()=>diaExp(d,X,c)});
     box.querySelectorAll('.lista [data-d]').forEach(c=>{const X=R(c.dataset.d);c.querySelectorAll('.ch').forEach(b=>b.onclick=()=>abrir(X[+b.dataset.j],b))});
   }
 
