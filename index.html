@@ -1088,14 +1088,13 @@ const DATA = {"actualizado":"2026-12-11","actualizado_hora":"07:56","ipc":[["201
   const nfM=v=>Math.round(v).toLocaleString(EN?'en-US':'es-AR');
   function rigiMsg(n){const P=D.rigi.proyectos||[],A=P.filter(p=>p.estado==='Aprobado'),E=P.filter(p=>p.estado==='En Evaluación'),sm=X=>X.reduce((a,p)=>a+(+p.monto||0),0);
     const t=((EN&&n.titulo_en)||n.titulo||'').replace(/\.$/,''),d=((EN&&n.detalle_en)||n.detalle||'').trim();
-    return L(`Novedad RIGI (${fdate(n.fecha)}): ${t}.${d?' '+d:''}\n\nHoy el RIGI suma ${A.length} proyectos aprobados por USD ${nfM(sm(A))} millones y ${E.length} en evaluación por USD ${nfM(sm(E))} millones.\n\nTe adjunto el resumen ejecutivo actualizado.${n.url?`\nFuente: ${n.url}`:''}`,
-      `RIGI update (${fdate(n.fecha)}): ${t}.${d?' '+d:''}\n\nToday the RIGI has ${A.length} approved projects for USD ${nfM(sm(A))} million and ${E.length} under review for USD ${nfM(sm(E))} million.\n\nPlease find attached the updated executive summary.${n.url?`\nSource: ${n.url}`:''}`)}
+    return L(`Novedad RIGI (${fdate(n.fecha)}): ${t}.${d?' '+d:''}`,`RIGI update (${fdate(n.fecha)}): ${t}.${d?' '+d:''}`)}
   function rigiShare(el){nwClose(true);fichaClose();nwFrom=el;const N=(D.rigi.novedades||[]).slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,10);
     const w=document.createElement('div');w.className='nwwrap';w.id='nwWrap';
     w.innerHTML=`<div class="nwbig" id="nwBig" role="dialog" aria-modal="true" aria-label="${L('Compartir novedad del RIGI','Share a RIGI update')}" style="--k:var(--c1)"><button type="button" class="fsbtn nwx" id="nwX">${L('Cerrar','Close')}</button>`
       +`<span class="top"><span class="cat">RIGI</span></span><h3>${L('Compartir novedad','Share an update')}</h3><div class="rsh">`
       +(N.length?`<label for="rshSel">${L('Novedad','Update')}</label><select id="rshSel">${N.map((n,i)=>`<option value="${i}">${fdate(n.fecha)} · ${esc(((EN&&n.titulo_en)||n.titulo).slice(0,95))}${((EN&&n.titulo_en)||n.titulo).length>95?'…':''}</option>`).join('')}</select>`
-        +`<div class="calMsg2"><div class="mh"><b>${L('Mensaje para enviar','Message to send')}</b><button type="button" class="p cpy" id="msgCopy">${L('Copiar','Copy')}</button></div><textarea id="msgTx" readonly rows="7"></textarea></div>`
+        +`<div class="calMsg2"><div class="mh"><b>${L('Mensaje para enviar','Message to send')}</b><button type="button" class="p cpy" id="msgCopy">${L('Copiar','Copy')}</button></div><textarea id="msgTx" readonly rows="4"></textarea></div>`
         +`<div class="acts"><button type="button" class="fsbtn pri" id="rshPpt">${ICO_IMG}${L('Descargar resumen ejecutivo (PowerPoint)','Download executive summary (PowerPoint)')}</button></div><p class="note">${L('El resumen ejecutivo se arma con los datos de hoy del monitor.','The executive summary is built with today’s monitor data.')}</p>`
         :`<p class="note">${L('Todavía no hay novedades cargadas.','No updates loaded yet.')}</p>`)+`</div></div>`;
     document.body.appendChild(w);document.body.classList.add('has-full');w.onclick=ev=>{if(ev.target===w)nwClose()};$('nwX').onclick=()=>nwClose();
