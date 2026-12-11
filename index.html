@@ -479,6 +479,15 @@ body.has-full{overflow:hidden}
 .dexp .dcard .rs{font-size:13.5px;font-weight:600;color:var(--fg)}
 .dexp .dcard .ver{font:600 12.5px var(--f-body);color:var(--c1)}
 .dexp .kt{font:700 10.5px/1 var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--c1)}.dexp .dcard.ev .kt{color:color-mix(in srgb,var(--pos) 80%,var(--fg))}
+.rshare{display:inline-flex;align-items:center;gap:7px;font:700 13px/1 var(--f-body);padding:8px 14px;border-radius:999px;border:1px solid var(--c1);background:var(--c1);color:#fff;cursor:pointer}
+.rshare:hover{filter:brightness(1.1)}.rshare:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+.rshare .nd{width:8px;height:8px;border-radius:50%;background:var(--c3);box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.rsh{display:flex;flex-direction:column;gap:12px}
+.rsh label{font:600 12px var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.rsh select{width:100%;font-size:14.5px}
+.rsh .acts{display:flex;flex-wrap:wrap;gap:8px}
+.rsh .acts .fsbtn{font-size:14px;padding:9px 14px}
+.rsh .acts .pri{background:var(--c1);border-color:var(--c1);color:#fff}
 .evDl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:4px 0 0;font-size:15px}
 .evDl dt{color:var(--muted)}.evDl dd{margin:0}
 @media print{.tabs,.toolbar,.fsrow,.hact,.gl,.calBtn{display:none!important}}
@@ -566,7 +575,7 @@ body.has-full{overflow:hidden}
   <div class="sheet" id="tab-rigi" role="tabpanel" aria-labelledby="t-rigi" hidden>
   <!-- RIGI -->
   <section id="rigi">
-    <div class="shead"><span class="eyebrow">Por proyecto</span><h2>RIGI</h2><p class="note" id="rigi-corte" hidden></p></div>
+    <div class="shead"><span class="eyebrow">Por proyecto</span><div class="ttl"><h2>RIGI</h2><button type="button" class="rshare" id="rigiShare"></button></div><p class="note" id="rigi-corte" hidden></p></div>
     <div class="mini" id="rigiKpis"></div>
     <div class="grid">
       <div class="panel wide">
@@ -1075,6 +1084,25 @@ const DATA = {"actualizado":"2026-12-11","actualizado_hora":"07:56","ipc":[["201
     ex.querySelectorAll('.dcard').forEach(b=>b.onclick=()=>abrir(X[+b.dataset.j],b));$('dX').onclick=expCerrar;
     setTimeout(()=>{document.addEventListener('mousedown',expFuera,true);document.addEventListener('keydown',expEsc,true)},0);
     const f=ex.querySelector('.dcard');if(f)f.focus({preventScroll:true})}
+  // ---------- RIGI: compartir una novedad (mensaje breve + resumen ejecutivo)
+  const nfM=v=>Math.round(v).toLocaleString(EN?'en-US':'es-AR');
+  function rigiMsg(n){const P=D.rigi.proyectos||[],A=P.filter(p=>p.estado==='Aprobado'),E=P.filter(p=>p.estado==='En Evaluación'),sm=X=>X.reduce((a,p)=>a+(+p.monto||0),0);
+    const t=((EN&&n.titulo_en)||n.titulo||'').replace(/\.$/,''),d=((EN&&n.detalle_en)||n.detalle||'').trim();
+    return L(`Novedad RIGI (${fdate(n.fecha)}): ${t}.${d?' '+d:''}\n\nHoy el RIGI suma ${A.length} proyectos aprobados por USD ${nfM(sm(A))} millones y ${E.length} en evaluación por USD ${nfM(sm(E))} millones.\n\nTe adjunto el resumen ejecutivo actualizado.${n.url?`\nFuente: ${n.url}`:''}`,
+      `RIGI update (${fdate(n.fecha)}): ${t}.${d?' '+d:''}\n\nToday the RIGI has ${A.length} approved projects for USD ${nfM(sm(A))} million and ${E.length} under review for USD ${nfM(sm(E))} million.\n\nPlease find attached the updated executive summary.${n.url?`\nSource: ${n.url}`:''}`)}
+  function rigiShare(el){nwClose(true);fichaClose();nwFrom=el;const N=(D.rigi.novedades||[]).slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,10);
+    const w=document.createElement('div');w.className='nwwrap';w.id='nwWrap';
+    w.innerHTML=`<div class="nwbig" id="nwBig" role="dialog" aria-modal="true" aria-label="${L('Compartir novedad del RIGI','Share a RIGI update')}" style="--k:var(--c1)"><button type="button" class="fsbtn nwx" id="nwX">${L('Cerrar','Close')}</button>`
+      +`<span class="top"><span class="cat">RIGI</span></span><h3>${L('Compartir novedad','Share an update')}</h3><div class="rsh">`
+      +(N.length?`<label for="rshSel">${L('Novedad','Update')}</label><select id="rshSel">${N.map((n,i)=>`<option value="${i}">${fdate(n.fecha)} · ${esc(((EN&&n.titulo_en)||n.titulo).slice(0,95))}${((EN&&n.titulo_en)||n.titulo).length>95?'…':''}</option>`).join('')}</select>`
+        +`<div class="calMsg2"><div class="mh"><b>${L('Mensaje para enviar','Message to send')}</b><button type="button" class="p cpy" id="msgCopy">${L('Copiar','Copy')}</button></div><textarea id="msgTx" readonly rows="7"></textarea></div>`
+        +`<div class="acts"><button type="button" class="fsbtn pri" id="rshPpt">${ICO_IMG}${L('Descargar resumen ejecutivo (PowerPoint)','Download executive summary (PowerPoint)')}</button></div><p class="note">${L('El resumen ejecutivo se arma con los datos de hoy del monitor.','The executive summary is built with today’s monitor data.')}</p>`
+        :`<p class="note">${L('Todavía no hay novedades cargadas.','No updates loaded yet.')}</p>`)+`</div></div>`;
+    document.body.appendChild(w);document.body.classList.add('has-full');w.onclick=ev=>{if(ev.target===w)nwClose()};$('nwX').onclick=()=>nwClose();
+    if(N.length){const sel=$('rshSel'),upd=()=>{$('msgTx').value=rigiMsg(N[+sel.value])};sel.onchange=upd;upd();msgBind();$('rshPpt').onclick=()=>rigiResumen()}
+    $('nwX').focus({preventScroll:true})}
+  function rigiShareInit(){const b=$('rigiShare');if(b&&!b.dataset.ok){b.dataset.ok=1;const N=(D.rigi&&D.rigi.novedades)||[],ult=N.reduce((m,n)=>n.fecha>m?n.fecha:m,''),rec=ult&&dDiff(hoyBA(),ult)<=7;
+    b.innerHTML=`${rec?'<span class="nd" aria-hidden="true"></span>':''}${L('Compartir novedad','Share update')}`;b.title=rec?L(`Última novedad: ${fdate(ult)}`,`Latest update: ${fdate(ult)}`):L('Armá el mensaje y bajá el resumen ejecutivo','Build the message and download the executive summary');b.onclick=()=>rigiShare(b)}}
   let calMes=null;
   function drawCal(){const h=hoyBA();if(!calMes)calMes=h.slice(0,7);const T=calTodo(),box=$('calOlk');
     $('calIntro').textContent=L('Datos económicos (azul) y eventos del área (verde). Tocá cualquiera para ver el detalle; los datos que ya salieron muestran su resultado.','Economic data (blue) and team events (green). Tap any item for details; released data show their result.');
@@ -2345,7 +2373,7 @@ ul{margin:0;padding-left:16px}li{margin:0 0 5px}a{color:#0b3d91}.f{margin-top:18
   const RENDER={portada:drawPortada,ctx:drawCtx,ied:drawIED,rigi:drawRIGI,mundo:drawMundo,notas:()=>{},cal:drawCal};
   const USES_RANGE={};
   let cur='portada';
-  function show(t,noScroll){if(!TABS.includes(t))t='portada';cur=t;try{calBtnSync()}catch(e){console.error(e)}
+  function show(t,noScroll){if(!TABS.includes(t))t='portada';cur=t;try{calBtnSync();rigiShareInit()}catch(e){console.error(e)}
     TABS.forEach(x=>{document.getElementById('tab-'+x).hidden=x!==t;const b=document.getElementById('t-'+x);b.setAttribute('aria-selected',x===t);b.tabIndex=x===t?0:-1});
     document.getElementById('toolbar').hidden=!USES_RANGE[t];
     draw();
@@ -2501,3 +2529,5 @@ ul{margin:0;padding-left:16px}li{margin:0 0 5px}a{color:#0b3d91}.f{margin-top:18
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
 })();
 </script>
+
+</body></html>
