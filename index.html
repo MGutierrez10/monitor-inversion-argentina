@@ -479,7 +479,8 @@ body.has-full{overflow:hidden}
 .dexp .dcard .rs{font-size:13.5px;font-weight:600;color:var(--fg)}
 .dexp .dcard .ver{font:600 12.5px var(--f-body);color:var(--c1)}
 .dexp .kt{font:700 10.5px/1 var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--c1)}.dexp .dcard.ev .kt{color:color-mix(in srgb,var(--pos) 80%,var(--fg))}
-.rshare{display:inline-flex;align-items:center;gap:7px;font:700 13px/1 var(--f-body);padding:8px 14px;border-radius:999px;border:1px solid var(--c1);background:var(--c1);color:#fff;cursor:pointer}
+.rttl{justify-content:space-between;width:100%}
+.rshare{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font:700 13px/1 var(--f-body);padding:8px 14px;border-radius:999px;border:1px solid var(--c1);background:var(--c1);color:#fff;cursor:pointer}
 .rshare:hover{filter:brightness(1.1)}.rshare:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
 .rshare .nd{width:8px;height:8px;border-radius:50%;background:var(--c3);box-shadow:0 0 0 3px rgba(255,255,255,.35)}
 .rsh{display:flex;flex-direction:column;gap:12px}
@@ -575,7 +576,7 @@ body.has-full{overflow:hidden}
   <div class="sheet" id="tab-rigi" role="tabpanel" aria-labelledby="t-rigi" hidden>
   <!-- RIGI -->
   <section id="rigi">
-    <div class="shead"><span class="eyebrow">Por proyecto</span><div class="ttl"><h2>RIGI</h2><button type="button" class="rshare" id="rigiShare"></button></div><p class="note" id="rigi-corte" hidden></p></div>
+    <div class="shead"><span class="eyebrow">Por proyecto</span><div class="ttl rttl"><h2>RIGI</h2><button type="button" class="rshare" id="rigiShare"></button></div><p class="note" id="rigi-corte" hidden></p></div>
     <div class="mini" id="rigiKpis"></div>
     <div class="grid">
       <div class="panel wide">
@@ -1101,7 +1102,7 @@ const DATA = {"actualizado":"2026-12-11","actualizado_hora":"07:56","ipc":[["201
     if(N.length){const sel=$('rshSel'),upd=()=>{$('msgTx').value=rigiMsg(N[+sel.value])};sel.onchange=upd;upd();msgBind();$('rshPpt').onclick=()=>rigiResumen()}
     $('nwX').focus({preventScroll:true})}
   function rigiShareInit(){const b=$('rigiShare');if(b&&!b.dataset.ok){b.dataset.ok=1;const N=(D.rigi&&D.rigi.novedades)||[],ult=N.reduce((m,n)=>n.fecha>m?n.fecha:m,''),rec=ult&&dDiff(hoyBA(),ult)<=7;
-    b.innerHTML=`${rec?'<span class="nd" aria-hidden="true"></span>':''}${L('Compartir novedad','Share update')}`;b.title=rec?L(`Última novedad: ${fdate(ult)}`,`Latest update: ${fdate(ult)}`):L('Armá el mensaje y bajá el resumen ejecutivo','Build the message and download the executive summary');b.onclick=()=>rigiShare(b)}}
+    b.innerHTML=`${rec?'<span class="nd" aria-hidden="true"></span>':''}${L('Novedad','Update')}`;b.title=rec?L(`Última novedad: ${fdate(ult)}`,`Latest update: ${fdate(ult)}`):L('Armá el mensaje y bajá el resumen ejecutivo','Build the message and download the executive summary');b.onclick=()=>rigiShare(b)}}
   let calMes=null;
   function drawCal(){const h=hoyBA();if(!calMes)calMes=h.slice(0,7);const T=calTodo(),box=$('calOlk');
     $('calIntro').textContent=L('Datos económicos (azul) y eventos del área (verde). Tocá cualquiera para ver el detalle; los datos que ya salieron muestran su resultado.','Economic data (blue) and team events (green). Tap any item for details; released data show their result.');
