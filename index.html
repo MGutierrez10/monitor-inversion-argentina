@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name="robots" content="noindex,nofollow"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Monitor Inversión Argentina</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,700&family=Public+Sans:wght@400;500;600;700&display=swap">
@@ -2328,7 +2329,7 @@ const DATA = {"actualizado":"2026-12-16","actualizado_hora":"11:57","ipc":[["201
     const N=(D.rigi.novedades||[]).slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,6);
     const top=RG.slice().sort((a,b)=>b.monto-a.monto).slice(0,8);
     const fecha=fdate(D.actualizado)+(D.actualizado_hora?L(' a las '+D.actualizado_hora+' h',' at '+D.actualizado_hora):'');
-    return `<!doctype html><html lang="${LANG}"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${L('Monitor Inversión Argentina · Resumen','Argentina Investment Monitor · Summary')} ${fdate(D.actualizado)}</title>
+    return `<!doctype html><html lang="${LANG}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${L('Monitor Inversión Argentina · Resumen','Argentina Investment Monitor · Summary')} ${fdate(D.actualizado)}</title>
 <style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font:12.5px/1.45 "Public Sans",Segoe UI,Arial,sans-serif;color:#162231;margin:0;padding:24px;background:#fff}
 h1{font:800 22px Montserrat,Segoe UI,Arial,sans-serif;margin:0;color:#041d57}h2{font:700 14px Montserrat,Segoe UI,Arial,sans-serif;margin:18px 0 8px;color:#0b3d91;text-transform:uppercase;letter-spacing:.06em}
 .top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0b3d91;padding-bottom:8px}.top p{margin:2px 0 0;color:#5d6b7c}
@@ -2528,3 +2529,5 @@ ul{margin:0;padding-left:16px}li{margin:0 0 5px}a{color:#0b3d91}.f{margin-top:18
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
 })();
 </script>
+
+</body></html>
