@@ -514,6 +514,13 @@ body.has-full{overflow:hidden}
 .lfic .ultb{background:var(--sunk);border-left:4px solid var(--c3);border-radius:8px;padding:10px 12px;font-size:14.5px}
 .lfic .ultb b{display:block;font:700 11.5px var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:3px}
 .lfic .meta{font-size:12.5px;color:var(--muted)}
+.utabs{display:flex;gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--line2)}
+.utabs button{all:unset;cursor:pointer;font:600 13.5px var(--f-body);color:var(--muted);padding:8px 12px 9px;border-bottom:3px solid transparent;margin-bottom:-1px;display:inline-flex;align-items:center;gap:6px}
+.utabs button:hover{color:var(--fg)}
+.utabs button[aria-selected="true"]{color:var(--c1);border-bottom-color:var(--c1)}
+.utabs button:focus-visible{outline:2px solid var(--c1);outline-offset:-2px;border-radius:4px}
+.utabs .n{font:700 11px/1 var(--f-body);padding:3px 6px;border-radius:999px;background:var(--sunk);color:var(--muted)}
+.utabs button[aria-selected="true"] .n{background:color-mix(in srgb,var(--c1) 14%,transparent);color:var(--c1)}
 .evDl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:4px 0 0;font-size:15px}
 .evDl dt{color:var(--muted)}.evDl dd{margin:0}
 @media print{.tabs,.toolbar,.fsrow,.hact,.gl,.calBtn{display:none!important}}
@@ -627,9 +634,9 @@ body.has-full{overflow:hidden}
   <section id="leyessec">
     <div class="shead"><span class="eyebrow">Congreso y Boletín Oficial</span><h2>Leyes y desregulación</h2><p class="note" id="leyIntro"></p></div>
     <div class="mini" id="leyKpis"></div>
-    <div class="panel wide"><div class="ph"><h3 id="leyChT"></h3><div class="row"><div class="seg" role="group" id="leySer"></div><div class="seg" role="group" id="leyModo"></div></div></div>
+    <div class="panel wide"><div class="ph"><h3 id="leyChT"></h3><div class="utabs" role="tablist" id="leySer"></div></div>
       <div class="chart"><canvas id="cLey" aria-label="Evolución de la desregulación"></canvas></div><p class="note" id="leyChN"></p></div>
-    <div class="panel wide"><div class="ph"><h3 id="leyPT"></h3><div class="seg" role="group" id="leyTags"></div></div>
+    <div class="panel wide"><div class="ph"><h3 id="leyPT"></h3><div class="utabs" role="tablist" id="leyTags"></div></div>
       <div class="lgrid" id="leyCards"></div><p class="note" id="leyN"></p></div>
   </section>
   </div>
@@ -1143,7 +1150,7 @@ const DATA = {"actualizado":"2026-12-22","actualizado_hora":"11:56","ipc":[["201
   function rigiShareInit(){const b=$('rigiShare');if(b&&!b.dataset.ok){b.dataset.ok=1;const N=(D.rigi&&D.rigi.novedades)||[],ult=N.reduce((m,n)=>n.fecha>m?n.fecha:m,''),rec=ult&&dDiff(hoyBA(),ult)<=7;
     b.innerHTML=`${rec?'<span class="nd" aria-hidden="true"></span>':''}${L('Novedad','Update')}`;b.title=rec?L(`Última novedad: ${fdate(ult)}`,`Latest update: ${fdate(ult)}`):L('Armá el mensaje y bajá el resumen ejecutivo','Build the message and download the executive summary');b.onclick=()=>rigiShare(b)}}
   // ---------- Leyes y desregulación: proyectos de ley (etapas) y evolución de la desregulación
-  let lySer='normas',lyModo='acum',lyTag='todos';
+  let lySer='normas',lyTag='todos';
   const TAGC={'Inversión':'t-inv','Desregulación':'t-des','Institucional':'t-ins'};
   const tagN=t=>EN?({'Inversión':'Investment','Desregulación':'Deregulation','Institucional':'Institutional'}[t]||t):t;
   const ETP=()=>EN?['Introduced','Committee report','Passed one chamber','Passed Congress','Enacted']:(D.leyes&&D.leyes.etapas)||['Ingreso','Dictamen','Media sanción','Sanción definitiva','Promulgada'];
@@ -1163,16 +1170,21 @@ const DATA = {"actualizado":"2026-12-22","actualizado_hora":"11:56","ipc":[["201
     const K=[['normas',1,L('Normas de desregulación','Deregulation rules')],['normativas',2,L('Normativas modificadas o eliminadas','Regulations amended or repealed')],['articulos',3,L('Artículos modificados o eliminados','Articles amended or repealed')]];
     $('leyKpis').innerHTML=K.map(([k,i,t])=>`<div><span class="t">${t}</span><b>${nf(u[i])}</b><span>+${nf(u[i]-a[i])} ${L('en','in')} ${mes(u[0])} · ${L('acumulado desde dic-2023','cumulative since Dec 2023')}</span></div>`).join('');
     $('leyChT').textContent=L('Evolución de la desregulación','Deregulation over time');
-    $('leySer').innerHTML=K.map(([k,i,t])=>`<button type="button" data-s="${k}" aria-pressed="${k===lySer}">${[L('Normas','Rules'),L('Normativas','Regulations'),L('Artículos','Articles')][i-1]}</button>`).join('');
-    $('leyModo').innerHTML=[['acum',L('Acumulado','Cumulative')],['mes',L('Por mes','Monthly')]].map(([k,t])=>`<button type="button" data-m="${k}" aria-pressed="${k===lyModo}">${t}</button>`).join('');
-    $('leySer').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{lySer=b.dataset.s;drawLeyes()});$('leyModo').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{lyModo=b.dataset.m;drawLeyes()});
-    {const ix={normas:1,normativas:2,articulos:3}[lySer],ac=lyModo==='acum',V=S.map((r,j)=>ac?r[ix]:(j?r[ix]-S[j-1][ix]:null));
-      const o=base();o.plugins.legend.display=false;o.scales.y.ticks.callback=v=>nf(v);o.plugins.tooltip.callbacks={label:x=>`${nf(x.parsed.y)}${ac?'':' '+L('en el mes','in the month')}`};
-      mk('cLey',{type:ac?'line':'bar',data:{labels:S.map(r=>mes(r[0])),datasets:[{data:V,borderColor:css('--c1'),backgroundColor:ac?alpha(css('--c1'),.12):css('--c1'),fill:ac,pointRadius:0,borderWidth:2,borderRadius:3}]},options:o})}
-    $('leyChN').textContent=L(`${Y.desregulacion.nota} Último dato: ${mes(u[0])}. Fuente: elaboración propia del área.`,`Cumulative since December 2023. Last data: ${mes(u[0])}. Source: team's own compilation.`);
+    $('leySer').innerHTML=K.map(([k,i,t])=>`<button type="button" role="tab" data-s="${k}" aria-selected="${k===lySer}">${[L('Normas','Rules'),L('Normativas','Regulations'),L('Artículos','Articles')][i-1]}</button>`).join('');
+    $('leySer').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{lySer=b.dataset.s;drawLeyes()});
+    {const ix={normas:1,normativas:2,articulos:3}[lySer],A=S.map(r=>r[ix]),M=S.map((r,j)=>j?r[ix]-S[j-1][ix]:null);
+      const o=base();o.plugins.legend.display=true;o.plugins.legend.position='top';o.plugins.legend.align='start';
+      o.scales.y.ticks.callback=v=>nf(v);o.scales.y.title={display:true,text:L('Por mes','Monthly'),color:css('--muted'),font:{size:11.5}};
+      o.scales.y2={position:'right',grid:{display:false},border:{display:false},ticks:{color:css('--muted'),callback:v=>nf(v)},title:{display:true,text:L('Acumulado','Cumulative'),color:css('--muted'),font:{size:11.5}}};
+      o.plugins.tooltip.callbacks={label:x=>`${x.dataset.label}: ${nf(x.parsed.y)}`};
+      mk('cLey',{type:'bar',data:{labels:S.map(r=>mes(r[0])),datasets:[
+        {type:'line',label:L('Acumulado','Cumulative'),data:A,yAxisID:'y2',borderColor:css('--c1'),backgroundColor:css('--c1'),pointRadius:0,borderWidth:2.2,order:0},
+        {type:'bar',label:L('Por mes','Monthly'),data:M,yAxisID:'y',backgroundColor:alpha(css('--c2'),.55),borderRadius:3,order:1}]},options:o})}
+    $('leyChN').textContent=L(`Barras: cantidad del mes (eje izquierdo). Línea: acumulado desde diciembre de 2023 (eje derecho). Último dato: ${mes(u[0])}. Fuente: elaboración propia del área.`,`Bars: monthly count (left axis). Line: cumulative since December 2023 (right axis). Last data: ${mes(u[0])}. Source: team's own compilation.`);
     $('leyPT').textContent=L('Proyectos de ley','Bills');
     const tags=['todos','Inversión','Desregulación','Institucional'];
-    $('leyTags').innerHTML=tags.map(t=>`<button type="button" data-t="${t}" aria-pressed="${t===lyTag}">${t==='todos'?L('Todos','All'):tagN(t)}</button>`).join('');
+    const cnt=t=>(Y.proyectos||[]).filter(y=>t==='todos'||y.tag===t).length;
+    $('leyTags').innerHTML=tags.map(t=>`<button type="button" role="tab" data-t="${t}" aria-selected="${t===lyTag}">${t==='todos'?L('Todos','All'):tagN(t)} <span class="n">${cnt(t)}</span></button>`).join('');
     $('leyTags').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{lyTag=b.dataset.t;drawLeyes()});
     const P=(Y.proyectos||[]).filter(y=>lyTag==='todos'||y.tag===lyTag).slice().sort((a,b)=>b.ultimo.fecha.localeCompare(a.ultimo.fecha));
     $('leyCards').innerHTML=P.map((y,i)=>`<button type="button" class="lcard ${TAGC[y.tag]||''}" data-i="${i}"><span class="lt"><span class="ltag ${TAGC[y.tag]||''}">${esc(tagN(y.tag))}</span><span class="d">${fdate(y.ultimo.fecha)}</span></span><h4>${esc(y.corto)}</h4>${stepH(y,false)}<p class="ult">${esc(y.ultimo.texto)}</p><span class="ori">${L('Cámara de origen','Chamber of origin')}: ${esc(y.origen)}</span></button>`).join('')||`<p class="empty">${L('No hay proyectos con este filtro.','No bills with this filter.')}</p>`;
