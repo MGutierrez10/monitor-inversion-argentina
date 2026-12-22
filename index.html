@@ -1087,19 +1087,26 @@ const DATA = {"actualizado":"2026-12-22","actualizado_hora":"11:56","ipc":[["201
     const f=ex.querySelector('.dcard');if(f)f.focus({preventScroll:true})}
   // ---------- RIGI: compartir una novedad (mensaje breve + resumen ejecutivo)
   const nfM=v=>Math.round(v).toLocaleString(EN?'en-US':'es-AR');
-  function rigiMsg(n){const P=D.rigi.proyectos||[],A=P.filter(p=>p.estado==='Aprobado'),E=P.filter(p=>p.estado==='En Evaluación'),sm=X=>X.reduce((a,p)=>a+(+p.monto||0),0);
-    const t=((EN&&n.titulo_en)||n.titulo||'').replace(/\.$/,''),d=((EN&&n.detalle_en)||n.detalle||'').trim();
-    return L(`Novedad RIGI (${fdate(n.fecha)}): ${t}.${d?' '+d:''}`,`RIGI update (${fdate(n.fecha)}): ${t}.${d?' '+d:''}`)}
-  function rigiShare(el){nwClose(true);fichaClose();nwFrom=el;const N=(D.rigi.novedades||[]).slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,10);
+  const empN=e=>{e=String(e||'').replace(/^Lidera\s+/i,'').trim();if(/^geo ?park$/i.test(e))return 'GeoPark';return e.split(' ').map(w=>w.length>3&&w===w.toUpperCase()&&/[A-ZÁÉÍÓÚÑ]/.test(w)?w.charAt(0)+w.slice(1).toLowerCase():w).join(' ')};
+  const proyN=t=>String(t||'').replace(/^Proyecto\s+(?!de\s)/i,'').trim();
+  function rigiLinea(n){const P=D.rigi.proyectos||[],np=n.nuevo_proyecto;
+    let p=n.proyecto_id!=null?P.find(q=>q.id===n.proyecto_id):null;if(!p&&np)p=P.find(q=>q.proyecto===np.proyecto)||null;
+    const nom=p?p.proyecto:(np&&np.proyecto),emp0=p?p.empresa:(np&&np.empresa),monto=p?+p.monto:(np&&+np.monto),emp=p?+p.empleo:(np&&+np.empleo);
+    if(!nom||!monto){const t=((EN&&n.titulo_en)||n.titulo||'').replace(/\.$/,'');return{k:t,t}}
+    const v=n.nuevo_estado==='Aprobado'?L('Aprobado: ','Approved: '):np?L('Nuevo pedido de ingreso: ','New application: '):'',e=empN(emp0);
+    return{k:nom,t:`${v}${nom} — USD ${nfM(monto)} ${L('millones','million')}${emp?L(` y ${nfM(emp)} empleos`,` and ${nfM(emp)} jobs`):''}`}}
+  function rigiMsg(f,G){const ls=[],vis=new Set();G.forEach(n=>{const r=rigiLinea(n);if(!vis.has(r.k)){vis.add(r.k);ls.push(r.t)}});
+    return ls.length===1?L(`Novedad RIGI (${fdate(f)}): ${ls[0]}.`,`RIGI update (${fdate(f)}): ${ls[0]}.`):L(`Novedades RIGI (${fdate(f)}):`,`RIGI updates (${fdate(f)}):`)+'\n'+ls.map(x=>`• ${x}.`).join('\n')}
+  function rigiShare(el){nwClose(true);fichaClose();nwFrom=el;const GM={};(D.rigi.novedades||[]).forEach(n=>(GM[n.fecha]=GM[n.fecha]||[]).push(n));const N=Object.keys(GM).sort().reverse().slice(0,10).map(f=>({f,G:GM[f]}));
     const w=document.createElement('div');w.className='nwwrap';w.id='nwWrap';
     w.innerHTML=`<div class="nwbig" id="nwBig" role="dialog" aria-modal="true" aria-label="${L('Compartir novedad del RIGI','Share a RIGI update')}" style="--k:var(--c1)"><button type="button" class="fsbtn nwx" id="nwX">${L('Cerrar','Close')}</button>`
       +`<span class="top"><span class="cat">RIGI</span></span><h3>${L('Compartir novedad','Share an update')}</h3><div class="rsh">`
-      +(N.length?`<label for="rshSel">${L('Novedad','Update')}</label><select id="rshSel">${N.map((n,i)=>`<option value="${i}">${fdate(n.fecha)} · ${esc(((EN&&n.titulo_en)||n.titulo).slice(0,95))}${((EN&&n.titulo_en)||n.titulo).length>95?'…':''}</option>`).join('')}</select>`
-        +`<div class="calMsg2"><div class="mh"><b>${L('Mensaje para enviar','Message to send')}</b><button type="button" class="p cpy" id="msgCopy">${L('Copiar','Copy')}</button></div><textarea id="msgTx" readonly rows="4"></textarea></div>`
+      +(N.length?`<label for="rshSel">${L('Novedad','Update')}</label><select id="rshSel">${N.map((g,i)=>{const t=g.G.length>1?L(`${g.G.length} novedades`,`${g.G.length} updates`):((EN&&g.G[0].titulo_en)||g.G[0].titulo);return `<option value="${i}">${fdate(g.f)} · ${esc(t.slice(0,95))}${t.length>95?'…':''}</option>`}).join('')}</select>`
+        +`<div class="calMsg2"><div class="mh"><b>${L('Mensaje para enviar','Message to send')}</b><button type="button" class="p cpy" id="msgCopy">${L('Copiar','Copy')}</button></div><textarea id="msgTx" readonly rows="3"></textarea></div>`
         +`<div class="acts"><button type="button" class="fsbtn pri" id="rshPpt">${ICO_IMG}${L('Descargar resumen ejecutivo (PowerPoint)','Download executive summary (PowerPoint)')}</button></div><p class="note">${L('El resumen ejecutivo se arma con los datos de hoy del monitor.','The executive summary is built with today’s monitor data.')}</p>`
         :`<p class="note">${L('Todavía no hay novedades cargadas.','No updates loaded yet.')}</p>`)+`</div></div>`;
     document.body.appendChild(w);document.body.classList.add('has-full');w.onclick=ev=>{if(ev.target===w)nwClose()};$('nwX').onclick=()=>nwClose();
-    if(N.length){const sel=$('rshSel'),upd=()=>{$('msgTx').value=rigiMsg(N[+sel.value])};sel.onchange=upd;upd();msgBind();$('rshPpt').onclick=()=>rigiResumen()}
+    if(N.length){const sel=$('rshSel'),upd=()=>{const g=N[+sel.value];$('msgTx').value=rigiMsg(g.f,g.G)};sel.onchange=upd;upd();msgBind();$('rshPpt').onclick=()=>rigiResumen()}
     $('nwX').focus({preventScroll:true})}
   function rigiShareInit(){const b=$('rigiShare');if(b&&!b.dataset.ok){b.dataset.ok=1;const N=(D.rigi&&D.rigi.novedades)||[],ult=N.reduce((m,n)=>n.fecha>m?n.fecha:m,''),rec=ult&&dDiff(hoyBA(),ult)<=7;
     b.innerHTML=`${rec?'<span class="nd" aria-hidden="true"></span>':''}${L('Novedad','Update')}`;b.title=rec?L(`Última novedad: ${fdate(ult)}`,`Latest update: ${fdate(ult)}`):L('Armá el mensaje y bajá el resumen ejecutivo','Build the message and download the executive summary');b.onclick=()=>rigiShare(b)}}
