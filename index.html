@@ -448,6 +448,8 @@ body.has-full{overflow:hidden}
 .olk .ch{all:unset;box-sizing:border-box;display:block;width:100%;font-size:12.5px;line-height:1.3;padding:4px 7px;border-radius:4px;border-left:3px solid var(--c1);background:color-mix(in srgb,var(--c1) 12%,var(--panel));color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .olk .ch.ev{border-left-color:var(--pos);background:color-mix(in srgb,var(--pos) 14%,var(--panel))}
 .olk .ch.ok{font-weight:600}
+.olk .ch.pa{border-left-color:var(--c3);background:color-mix(in srgb,var(--c3) 18%,var(--panel));font-weight:600}
+#calFil{margin-bottom:-4px}
 .olk .ch:hover{filter:brightness(.96)}
 .olk .ch:focus-visible{outline:2px solid var(--c1);outline-offset:1px}
 .olk .mas{all:unset;font-size:12px;color:var(--c1);font-weight:600;cursor:pointer;padding:0 6px}
@@ -731,6 +733,7 @@ body.has-full{overflow:hidden}
   <div class="sheet" id="tab-cal" role="tabpanel" aria-labelledby="t-cal" hidden>
   <section id="calsec">
     <div class="shead"><span class="eyebrow">Agenda</span><h2>Calendario</h2><p class="note" id="calIntro"></p></div>
+    <div class="utabs" role="tablist" id="calFil"></div><p class="note" id="calFilN" hidden></p>
     <div class="olk" id="calOlk"></div>
   </section>
   </div>
@@ -1109,7 +1112,7 @@ const DATA = {"actualizado":"2026-12-22","actualizado_hora":"15:57","ipc":[["201
     document.body.appendChild(w);document.body.classList.add('has-full');w.onclick=ev=>{if(ev.target===w)nwClose()};$('nwX').onclick=()=>nwClose();
     w.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{const r=R[+b.dataset.j];nwClose(true);abrir(r,el)})}
   function abrir(r,el){if(r.k==='dato')calOpen(r.x,el);else evOpen(r.e,el)}
-  const chip=(r,j)=>{const ok=r.k==='dato'&&r.x.resumen;return `<button type="button" class="ch${r.k==='evento'?' ev':''}${ok?' ok':''}" data-j="${j}" title="${esc(r.t+(r.k==='dato'?' · '+((EN&&r.x.periodo_en)||r.x.periodo)+' · '+FUEN(r.x.fuente)+(ok?' — '+((EN&&r.x.resumen_en)||r.x.resumen):''):(evLug(r.e)?' · '+evLug(r.e):'')))}">${esc(r.k==='dato'?r.t+' · '+FUEN(r.x.fuente):r.t)}</button>`};
+  const chip=(r,j)=>{const ok=r.k==='dato'&&r.x.resumen;return `<button type="button" class="ch${r.k==='evento'?' ev':''}${r.k==='evento'&&r.e.promargentina?' pa':''}${ok?' ok':''}" data-j="${j}" title="${esc(r.t+(r.k==='dato'?' · '+((EN&&r.x.periodo_en)||r.x.periodo)+' · '+FUEN(r.x.fuente)+(ok?' — '+((EN&&r.x.resumen_en)||r.x.resumen):''):(evLug(r.e)?' · '+evLug(r.e):'')))}">${esc(r.k==='dato'?r.t+' · '+FUEN(r.x.fuente):r.t)}</button>`};
   // día expandido: el cuadrado del día se agranda y lista todo lo que hay para elegir
   function expCerrar(){const x=$('dExp');if(x)x.remove();document.removeEventListener('mousedown',expFuera,true);document.removeEventListener('keydown',expEsc,true)}
   function expFuera(e){const x=$('dExp');if(x&&!x.contains(e.target)&&!e.target.closest('.nwwrap'))expCerrar()}
@@ -1190,8 +1193,13 @@ const DATA = {"actualizado":"2026-12-22","actualizado_hora":"15:57","ipc":[["201
     $('leyCards').innerHTML=P.map((y,i)=>`<button type="button" class="lcard ${TAGC[y.tag]||''}" data-i="${i}"><span class="lt"><span class="ltag ${TAGC[y.tag]||''}">${esc(tagN(y.tag))}</span><span class="d">${fdate(y.ultimo.fecha)}</span></span><h4>${esc(y.corto)}</h4>${stepH(y,false)}<p class="ult">${esc(y.ultimo.texto)}</p><span class="ori">${L('Cámara de origen','Chamber of origin')}: ${esc(y.origen)}</span></button>`).join('')||`<p class="empty">${L('No hay proyectos con este filtro.','No bills with this filter.')}</p>`;
     $('leyCards').querySelectorAll('.lcard').forEach(b=>b.onclick=()=>leyOpen(P[+b.dataset.i],b));
     $('leyN').textContent=L('Tocá un proyecto para ver qué propone, el estado del trámite y el mensaje para enviar. Etapas: ingreso, dictamen de comisión, media sanción, sanción definitiva y promulgación en el Boletín Oficial.','Tap a bill to see what it proposes, its status and a message to send.')}
-  let calMes=null;
-  function drawCal(){const h=hoyBA();if(!calMes)calMes=h.slice(0,7);const T=calTodo(),box=$('calOlk');
+  let calMes=null,calFil='todo';
+  function drawCal(){const h=hoyBA();if(!calMes)calMes=h.slice(0,7);const T0=calTodo(),box=$('calOlk');
+    const pasa=(r,f)=>f==='todo'||(f==='dato'&&r.k==='dato')||(f==='evento'&&r.k==='evento')||(f==='promo'&&r.k==='evento'&&r.e.promargentina===true);
+    const FIL=[['todo',L('Todo','All')],['dato',L('Datos económicos','Economic data')],['evento',L('Eventos','Events')],['promo',L('Participa PromArgentina','PromArgentina attends')]];
+    $('calFil').innerHTML=FIL.map(([k,t])=>`<button type="button" role="tab" data-f="${k}" aria-selected="${k===calFil}">${t} <span class="n">${T0.filter(r=>pasa(r,k)).length}</span></button>`).join('');
+    $('calFil').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{calFil=b.dataset.f;expCerrar();drawCal()});
+    const T=T0.filter(r=>pasa(r,calFil)),fn=$('calFilN');fn.hidden=!(calFil==='promo'&&!T.length);fn.textContent=L('Todavía no hay eventos con participación de PromArgentina cargados.','No events with PromArgentina participation loaded yet.');
     $('calIntro').textContent=L('Datos económicos (azul) y eventos del área (verde). Tocá cualquiera para ver el detalle; los datos que ya salieron muestran su resultado.','Economic data (blue) and team events (green). Tap any item for details; released data show their result.');
     const y=+calMes.slice(0,4),m=+calMes.slice(5,7),p1=`${calMes}-01`,w0=(new Date(p1+'T12:00:00Z').getUTCDay()+6)%7,ini=addD(p1,-w0);
     const ult=new Date(Date.UTC(y,m,0)).toISOString().slice(0,10),nsem=Math.ceil((w0+ +ult.slice(8,10))/7);
@@ -1203,7 +1211,7 @@ const DATA = {"actualizado":"2026-12-22","actualizado_hora":"15:57","ipc":[["201
     const enMes=dias.filter(d=>d.slice(0,7)===calMes&&R(d).length);
     const lista=enMes.length?enMes.map(d=>{const dt=new Date(d+'T12:00:00Z');return `<div class="ld${d===h?' hoy':''}" data-d="${d}"><span class="n"><span>${DIAS()[dt.getUTCDay()]}</span><b>${dt.getUTCDate()}</b></span><div>${R(d).map((r,j)=>chip(r,j)).join('')}</div></div>`}).join(''):`<div class="vac">${L('No hay datos ni eventos este mes.','No releases or events this month.')}</div>`;
     box.innerHTML=`<div class="bar"><button type="button" class="hoyb" id="calHoy">📅 ${L('Hoy','Today')}</button><button type="button" class="nav" id="calPrev" aria-label="${L('Mes anterior','Previous month')}">˄</button><button type="button" class="nav" id="calNext" aria-label="${L('Mes siguiente','Next month')}">˅</button><h3>${MESL[m-1]} ${y}</h3>`
-      +`<span class="leg"><span><i style="background:var(--c1)"></i>${L('Dato económico','Economic data')}</span><span><i style="background:var(--pos)"></i>${L('Evento','Event')}</span></span></div><div class="grid7">${cells}</div><div class="lista">${lista}</div>`;
+      +`<span class="leg"><span><i style="background:var(--c1)"></i>${L('Dato económico','Economic data')}</span><span><i style="background:var(--pos)"></i>${L('Evento','Event')}</span><span><i style="background:var(--c3)"></i>${L('Participa PromArgentina','PromArgentina attends')}</span></span></div><div class="grid7">${cells}</div><div class="lista">${lista}</div>`;
     const mv=n=>{const d=new Date(Date.UTC(y,m-1+n,1));calMes=d.toISOString().slice(0,7);drawCal()};
     $('calPrev').onclick=()=>mv(-1);$('calNext').onclick=()=>mv(1);$('calHoy').onclick=()=>{calMes=h.slice(0,7);drawCal()};
     expCerrar();
