@@ -1,6 +1,42 @@
 {
- "consulta": "2026-12-22T17:31Z",
+ "consulta": "2026-12-22T22:59Z",
  "servicios": {
+  "encuesta_electrodomesticos": {
+   "descripcion": "La Encuesta de Comercios de Electrodomésticos y Artículos para el Hogar tiene como principal objetivo medir \nla evolución mensual de las ventas a los consumidores finales y proveer información estadística continua para el \nanálisis de coyuntura. \n\nLas ventas facturadas que se relevan corresponden a ",
+   "columnas": [
+    "cuadro_web",
+    "periodo",
+    "anio",
+    "mes",
+    "tipo_de_indicador",
+    "tipo_de_indicador_descripcion",
+    "area_geografica_nom",
+    "tipo_de_precios",
+    "grupo_de_articulos",
+    "articulo",
+    "canal_de_venta",
+    "medio_de_pago",
+    "unidad_de_medida",
+    "valor"
+   ]
+  },
+  "etn_comercio": {
+   "descripcion": "Las encuestas de tendencia de negocios se realizan para obtener información cualitativa que permite monitorear la situación actual y predecir la evolución en el corto plazo. Un sistema de indicadores cualitativos de corto plazo es considerado un complemento valioso dentro del sistema de estadísticas",
+   "columnas": [
+    "cuadro_web",
+    "periodo",
+    "anio",
+    "mes",
+    "periodo_referencia",
+    "tipo_de_indicador",
+    "tipo_de_indicador_descripcion",
+    "sector_encuestado",
+    "pregunta_respondida",
+    "respuesta_seleccionada",
+    "unidad_de_medida",
+    "valor"
+   ]
+  },
   "ipi_manufacturero": {
    "descripcion": "Índice de producción industrial manufacturero (IPI manufacturero), nivel general y aperturas por actividad económica, base 2004=100. Incluye las series original, desestacionalizada y tendencia-ciclo, expresadas como números índice y variaciones porcentuales.\n \nEste endpoint contiene información desd",
    "columnas": [
