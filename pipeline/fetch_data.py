@@ -322,42 +322,56 @@ def _bp_candidatos():
 
 @fuente('indec_bp')
 def _indec_bp():
+    """Flujo y stock totales de IED (pasivos de inversión directa de toda la economía) por trimestre.
+    Flujo: cuadro 6 (emisión neta de pasivos; participaciones de capital; instrumentos de deuda).
+    Stock: cuadro 19 (posición de inversión internacional, códigos SDMX de pasivos de inversión directa)."""
     import pandas as pd, io, re
-    dbg = {'candidatos': [], 'links': {}}
-    for pg in ('https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-35-45', 'https://www.indec.gob.ar/Nivel4/Tema/3/35/45'):
-        try:
-            h = get(pg, timeout=90)
-        except Exception:
-            try: h = get(pg, timeout=90, insecure=True)
-            except Exception as e: dbg['links'][pg] = 'ERR ' + str(e)[:100]; continue
-        dbg['links'][pg] = sorted(set(re.findall(r'[\w/\.:-]*?\.(?:xlsx?|zip|csv)', h)))[:80]
-    urls = []
-    for y, q in _bp_candidatos():
-        urls += [f'https://www.indec.gob.ar/ftp/cuadros/economia/cin_{ROM[q]}_{y}.xls', f'https://www.indec.gob.ar/ftp/cuadros/economia/cin_{ROM[q]}_{y}.xlsx']
     ok = None
-    for url in urls:
+    for y, q in _bp_candidatos():
+        url = f'https://www.indec.gob.ar/ftp/cuadros/economia/cin_{ROM[q]}_{y}.xls'
         try:
             b = get(url, binary=True, timeout=120)
-        except Exception as e:
+        except Exception:
             try: b = get(url, binary=True, timeout=120, insecure=True)
-            except Exception as e2: dbg['candidatos'].append([url, 'ERR ' + str(e2)[:80]]); continue
-        dbg['candidatos'].append([url, len(b), b[:60].hex()])
-        if ok is None and (b[:4] == bytes.fromhex('d0cf11e0') or b[:2] == b'PK'):
-            ok = (url, b)
-    if ok:
-        url, b = ok
-        xl = pd.ExcelFile(io.BytesIO(b))
-        dbg['url'] = url; dbg['hojas'] = {}
-        for hj in ('Cuadro 5', 'Cuadro 6', 'Cuadro 18', 'Cuadro 19'):
-            df = xl.parse(hj, header=None)
-            filas = df.values.tolist(); ncol = df.shape[1]
-            cols = [0] + list(range(max(1, ncol - 12), ncol))
-            dbg['hojas'][hj] = {'forma': list(df.shape), 'filas': [[(None if (isinstance(r[c], float) and r[c] != r[c]) else str(r[c])[:70]) for c in cols] for r in filas]}
-    _d = os.path.join(DATA, 'indec'); os.makedirs(_d, exist_ok=True)
-    json.dump(dbg, open(os.path.join(_d, 'bp_debug.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+            except Exception: continue
+        if b[:4] == bytes.fromhex('d0cf11e0') or b[:2] == b'PK':
+            ok = (url, b); break
     if not ok:
         raise RuntimeError('no se encontró el cuadro de balanza de pagos del INDEC')
-    return {'url': ok[0]}
+    url, b = ok
+    xl = pd.ExcelFile(io.BytesIO(b))
+    def tabla(hoja):
+        f = xl.parse(hoja, header=None).values.tolist()
+        hdr = max(range(min(12, len(f))), key=lambda i: sum(1 for v in f[i] if re.match(r'^\d{4}T[1-4]', str(v))))
+        cols = {c: str(v)[:4] + 'Q' + str(v)[5] for c, v in enumerate(f[hdr]) if re.match(r'^\d{4}T[1-4]', str(v))}
+        return f, cols
+    num = lambda v: (None if v is None or (isinstance(v, float) and v != v) or str(v).strip() in ('', '.', '...', '///', '-', 's') else round(float(v), 1))
+    f6, c6 = tabla('Cuadro 6')
+    lab = [str(r[0]).strip() if r[0] is not None else '' for r in f6]
+    i0 = lab.index('Emisión neta de pasivos')
+    ip = next(i for i in range(i0 + 1, len(f6)) if lab[i].startswith('3.1.1'))
+    idd = next(i for i in range(i0 + 1, len(f6)) if lab[i].startswith('3.1.2'))
+    f19, c19 = tabla('Cuadro 19')
+    cod = {str(r[0]).strip(): r for r in f19 if r[0] is not None}
+    S = {'pos': 'Q.N.AR.W1.S1.S1.LE.L.FA.D.F._Z.USD._T._X.N', 'cap': 'Q.N.AR.W1.S1.S1.LE.L.FA.D.F5._Z.USD._T._X.N',
+         'deu': 'Q.N.AR.W1.S1.S1.LE.L.FA.D.FL._Z.USD._T._X.N'}
+    tri = {}
+    for c, qq in c6.items():
+        tri.setdefault(qq, {})
+        tri[qq].update({'tot': num(f6[i0][c]), 'part': num(f6[ip][c]), 'deuf': num(f6[idd][c])})
+    for c, qq in c19.items():
+        for k, code in S.items():
+            if code in cod:
+                tri.setdefault(qq, {})[k] = num(cod[code][c])
+    tri = {qq: v for qq, v in sorted(tri.items()) if v.get('tot') is not None and qq >= '2017Q1'}
+    if len(tri) < 20:
+        raise RuntimeError(f'pocos trimestres leídos del INDEC: {len(tri)}')
+    ult = max(tri)
+    save('indec_bp.json', {'fuente': 'INDEC, Balanza de pagos, posición de inversión internacional y deuda externa (cuadros 6 y 19)',
+                           'url': url, 'descargado': estado['corrida'], 'ultimo_trimestre': ult, 'trimestres': tri})
+    _dbg = os.path.join(DATA, 'indec', 'bp_debug.json')
+    if os.path.exists(_dbg): os.remove(_dbg)
+    return {'url': url, 'ultimo_trimestre': ult, 'ultimo': tri[ult]}
 
 
 # ---------- API del INDEC (beta, https://api.indec.gob.ar). Necesita el secreto INDEC_API_TOKEN.
