@@ -322,27 +322,40 @@ def _bp_candidatos():
 
 @fuente('indec_bp')
 def _indec_bp():
-    import pandas as pd, io
+    import pandas as pd, io, re
+    dbg = {'candidatos': [], 'links': {}}
+    for pg in ('https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-35-45', 'https://www.indec.gob.ar/Nivel4/Tema/3/35/45'):
+        try:
+            h = get(pg, timeout=90)
+        except Exception:
+            try: h = get(pg, timeout=90, insecure=True)
+            except Exception as e: dbg['links'][pg] = 'ERR ' + str(e)[:100]; continue
+        dbg['links'][pg] = sorted(set(re.findall(r'[\w/\.:-]*?\.(?:xlsx?|zip|csv)', h)))[:80]
+    urls = []
     for y, q in _bp_candidatos():
-        url = f'https://www.indec.gob.ar/ftp/cuadros/economia/cin_{ROM[q]}_{y}.xls'
+        urls += [f'https://www.indec.gob.ar/ftp/cuadros/economia/cin_{ROM[q]}_{y}.xls', f'https://www.indec.gob.ar/ftp/cuadros/economia/cin_{ROM[q]}_{y}.xlsx']
+    ok = None
+    for url in urls:
         try:
             b = get(url, binary=True, timeout=120)
-        except Exception:
-            try:
-                b = get(url, binary=True, timeout=120, insecure=True)
-            except Exception:
-                continue
-        if len(b) < 10000:
-            continue
+        except Exception as e:
+            try: b = get(url, binary=True, timeout=120, insecure=True)
+            except Exception as e2: dbg['candidatos'].append([url, 'ERR ' + str(e2)[:80]]); continue
+        dbg['candidatos'].append([url, len(b), b[:60].hex()])
+        if ok is None and (b[:4] == bytes.fromhex('d0cf11e0') or b[:2] == b'PK'):
+            ok = (url, b)
+    if ok:
+        url, b = ok
         xl = pd.ExcelFile(io.BytesIO(b))
-        dbg = {'url': url, 'hojas': {}}
-        for h in xl.sheet_names:
-            df = xl.parse(h, header=None, nrows=80)
-            dbg['hojas'][h] = {'forma': list(df.shape), 'filas': [[(None if (isinstance(v, float) and v != v) else str(v)[:40]) for v in r[:14]] for r in df.values.tolist()]}
-        _d = os.path.join(DATA, 'indec'); os.makedirs(_d, exist_ok=True)
-        json.dump(dbg, open(os.path.join(_d, 'bp_debug.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
-        return {'url': url, 'hojas': xl.sheet_names[:40]}
-    raise RuntimeError('no se encontró el cuadro de balanza de pagos del INDEC')
+        dbg['url'] = url; dbg['hojas'] = {}
+        for hj in xl.sheet_names:
+            df = xl.parse(hj, header=None, nrows=90)
+            dbg['hojas'][hj] = {'forma': list(df.shape), 'filas': [[(None if (isinstance(v, float) and v != v) else str(v)[:40]) for v in r[:16]] for r in df.values.tolist()]}
+    _d = os.path.join(DATA, 'indec'); os.makedirs(_d, exist_ok=True)
+    json.dump(dbg, open(os.path.join(_d, 'bp_debug.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+    if not ok:
+        raise RuntimeError('no se encontró el cuadro de balanza de pagos del INDEC')
+    return {'url': ok[0]}
 
 
 # ---------- API del INDEC (beta, https://api.indec.gob.ar). Necesita el secreto INDEC_API_TOKEN.
