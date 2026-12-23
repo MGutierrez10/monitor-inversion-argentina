@@ -292,9 +292,20 @@ def _fmi():
     nombres = {iso: (c or {}).get('label') for iso, c in cs.items()}
     if len(paises) < 150:
         raise RuntimeError(f'Pocos países en la respuesta del FMI: {len(paises)}')
+    # Serie completa de Argentina (todos los años, observados y proyectados): PBI nominal en miles de millones de USD
+    # y crecimiento real. El monitor toma de acá el PBI nominal (https://www.imf.org/external/datamapper/profile/ARG).
+    arg_serie = {}
+    for k, ind in (('nom', 'NGDPD'), ('crec', 'NGDP_RPCH')):
+        try:
+            per = j(f'{ind}/ARG').get('values', {}).get(ind, {}).get('ARG', {})
+            arg_serie[k] = {str(y): round(float(v), 3) for y, v in per.items() if v is not None}
+        except Exception as e:
+            print('FMI serie ARG', ind, 'falló:', e)
+    if len(arg_serie.get('nom', {})) < 20:
+        arg_serie = None  # respuesta incompleta: el monitor sigue con el cálculo anterior
     save('fmi_mundo.json', {'anio': int(FMI_ANIO), 'fuente': 'FMI, World Economic Outlook (DataMapper)', 'descargado': estado['corrida'],
-                            'indicadores': FMI_IND, 'nombres_en': nombres, 'paises': paises})
-    return {'paises': len(paises), 'arg': paises.get('ARG')}
+                            'indicadores': FMI_IND, 'nombres_en': nombres, 'paises': paises, 'arg_serie': arg_serie})
+    return {'paises': len(paises), 'arg': paises.get('ARG'), 'arg_serie_anios': len((arg_serie or {}).get('nom', {}))}
 
 
 # ---------- API del INDEC (beta, https://api.indec.gob.ar). Necesita el secreto INDEC_API_TOKEN.
