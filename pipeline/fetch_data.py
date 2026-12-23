@@ -308,6 +308,43 @@ def _fmi():
     return {'paises': len(paises), 'arg': paises.get('ARG'), 'arg_serie_anios': len((arg_serie or {}).get('nom', {}))}
 
 
+# ---------- INDEC: Balanza de pagos (cuadros trimestrales cin_<trimestre romano>_<año>.xls).
+# La sección IED del monitor toma de acá el trimestre que el BCRA todavía no publicó (flujo y stock totales de IED).
+ROM = {1: 'I', 2: 'II', 3: 'III', 4: 'IV'}
+
+def _bp_candidatos():
+    hoy = datetime.date.today(); y, q = hoy.year, (hoy.month - 1) // 3 + 1
+    out = []
+    for _ in range(6):
+        out.append((y, q)); q -= 1
+        if q == 0: y, q = y - 1, 4
+    return out
+
+@fuente('indec_bp')
+def _indec_bp():
+    import pandas as pd, io
+    for y, q in _bp_candidatos():
+        url = f'https://www.indec.gob.ar/ftp/cuadros/economia/cin_{ROM[q]}_{y}.xls'
+        try:
+            b = get(url, binary=True, timeout=120)
+        except Exception:
+            try:
+                b = get(url, binary=True, timeout=120, insecure=True)
+            except Exception:
+                continue
+        if len(b) < 10000:
+            continue
+        xl = pd.ExcelFile(io.BytesIO(b))
+        dbg = {'url': url, 'hojas': {}}
+        for h in xl.sheet_names:
+            df = xl.parse(h, header=None, nrows=80)
+            dbg['hojas'][h] = {'forma': list(df.shape), 'filas': [[(None if (isinstance(v, float) and v != v) else str(v)[:40]) for v in r[:14]] for r in df.values.tolist()]}
+        _d = os.path.join(DATA, 'indec'); os.makedirs(_d, exist_ok=True)
+        json.dump(dbg, open(os.path.join(_d, 'bp_debug.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+        return {'url': url, 'hojas': xl.sheet_names[:40]}
+    raise RuntimeError('no se encontró el cuadro de balanza de pagos del INDEC')
+
+
 # ---------- API del INDEC (beta, https://api.indec.gob.ar). Necesita el secreto INDEC_API_TOKEN.
 # El token solo se usa en el encabezado de la consulta: nunca se imprime ni se guarda.
 INDEC_BASE = 'https://api.indec.gob.ar/v1/'

@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install pandas openpyxl
+      - run: pip install pandas openpyxl xlrd
       - name: Descargar datos
         run: python pipeline/fetch_data.py
         env:
