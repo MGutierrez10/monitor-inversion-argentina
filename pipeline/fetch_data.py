@@ -348,9 +348,11 @@ def _indec_bp():
         url, b = ok
         xl = pd.ExcelFile(io.BytesIO(b))
         dbg['url'] = url; dbg['hojas'] = {}
-        for hj in xl.sheet_names:
-            df = xl.parse(hj, header=None, nrows=90)
-            dbg['hojas'][hj] = {'forma': list(df.shape), 'filas': [[(None if (isinstance(v, float) and v != v) else str(v)[:40]) for v in r[:16]] for r in df.values.tolist()]}
+        for hj in ('Cuadro 5', 'Cuadro 6', 'Cuadro 18', 'Cuadro 19'):
+            df = xl.parse(hj, header=None)
+            filas = df.values.tolist(); ncol = df.shape[1]
+            cols = [0] + list(range(max(1, ncol - 12), ncol))
+            dbg['hojas'][hj] = {'forma': list(df.shape), 'filas': [[(None if (isinstance(r[c], float) and r[c] != r[c]) else str(r[c])[:70]) for c in cols] for r in filas]}
     _d = os.path.join(DATA, 'indec'); os.makedirs(_d, exist_ok=True)
     json.dump(dbg, open(os.path.join(_d, 'bp_debug.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     if not ok:
