@@ -320,7 +320,9 @@ def _rigi_debug():
         out['len'] = len(h)
         out['urls'] = sorted(set(re.findall(r'(?:https?:)?//?[\w\-./%?=&]*(?:json|api|rigi|csv|xlsx|data)[\w\-./%?=&]*', h)))[:200]
         out['scripts'] = re.findall(r'<script[^>]*src="([^"]+)"', h)[:80]
-        i = h.find('Aprobados'); out['frag_aprob'] = h[max(0, i-3000):i+3000] if i >= 0 else ''
+        i = h.find('mdConf'); out['frag_conf'] = h[max(0, i-200):i+4000] if i >= 0 else ''
+        out['sheets'] = sorted(set(re.findall(r'[\w\-./:%?=&]*(?:spreadsheets|googleapis|gviz|sheets|docs\.google)[\w\-./%?=&]*', h)))[:50]
+        out['frag_aprob'] = ''
         out['jsonld'] = [m[:4000] for m in re.findall(r'(\{[^<]{200,}\})', h)][:6]
         out['data_attrs'] = re.findall(r'data-[\w-]+="[^"]{0,300}"', h)[:150]
     _d = os.path.join(DATA, 'indec'); os.makedirs(_d, exist_ok=True)
