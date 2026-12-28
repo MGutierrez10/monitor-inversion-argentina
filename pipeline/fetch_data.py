@@ -308,6 +308,26 @@ def _fmi():
     return {'paises': len(paises), 'arg': paises.get('ARG'), 'arg_serie_anios': len((arg_serie or {}).get('nom', {}))}
 
 
+# ---------- DEBUG temporal: portal del RIGI
+@fuente('rigi_debug')
+def _rigi_debug():
+    import re
+    out = {}
+    for u in ('https://www.argentina.gob.ar/economia/rigi',):
+        try: h = get(u, timeout=90)
+        except Exception:
+            h = get(u, timeout=90, insecure=True)
+        out['len'] = len(h)
+        out['urls'] = sorted(set(re.findall(r'(?:https?:)?//?[\w\-./%?=&]*(?:json|api|rigi|csv|xlsx|data)[\w\-./%?=&]*', h)))[:200]
+        out['scripts'] = re.findall(r'<script[^>]*src="([^"]+)"', h)[:80]
+        i = h.find('Aprobados'); out['frag_aprob'] = h[max(0, i-3000):i+3000] if i >= 0 else ''
+        out['jsonld'] = [m[:4000] for m in re.findall(r'(\{[^<]{200,}\})', h)][:6]
+        out['data_attrs'] = re.findall(r'data-[\w-]+="[^"]{0,300}"', h)[:150]
+    _d = os.path.join(DATA, 'indec'); os.makedirs(_d, exist_ok=True)
+    json.dump(out, open(os.path.join(_d, 'rigi_debug.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+    return {'len': out['len']}
+
+
 # ---------- INDEC: Balanza de pagos (cuadros trimestrales cin_<trimestre romano>_<año>.xls).
 # La sección IED del monitor toma de acá el trimestre que el BCRA todavía no publicó (flujo y stock totales de IED).
 ROM = {1: 'I', 2: 'II', 3: 'III', 4: 'IV'}
