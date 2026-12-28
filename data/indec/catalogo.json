@@ -1,6 +1,43 @@
 {
- "consulta": "2026-12-28T14:49Z",
+ "consulta": "2026-12-28T20:47Z",
  "servicios": {
+  "encuesta_autoservicios": {
+   "descripcion": "La Encuesta de autoservicios mayoristas presenta información sobre la evolución mensual de las ventas a los consumidores finales.\nEste endpoint contiene información desde enero de 2017.\n\nPara más información, se puede consultar la metodología INDEC N° 30, Metodología de la Encuesta de Supermercados ",
+   "columnas": [
+    "cuadro_web",
+    "periodo",
+    "anio",
+    "mes",
+    "tipo_de_indicador",
+    "tipo_de_indicador_descripcion",
+    "area_geografica_nom",
+    "serie",
+    "tipo_de_precios",
+    "grupo_de_articulos",
+    "canal_de_venta",
+    "medio_de_pago",
+    "tipo_de_comprobante",
+    "unidad_de_medida",
+    "valor"
+   ]
+  },
+  "centros_compras": {
+   "descripcion": "La Encuesta nacional de centros de compras presenta información sobre la evolución de las ventas en los centros de compras de la Argentina y otros indicadores relevantes para el análisis del sector.\n\nEste endpoint contiene información desde enero de 2017.\n\nPara más información, se puede consultar la",
+   "columnas": [
+    "cuadro_web",
+    "periodo",
+    "anio",
+    "mes",
+    "tipo_de_indicador",
+    "tipo_de_indicador_descripcion",
+    "area_geografica_nom",
+    "serie",
+    "tipo_de_precios",
+    "rubro",
+    "unidad_de_medida",
+    "valor"
+   ]
+  },
   "encuesta_electrodomesticos": {
    "descripcion": "La Encuesta de Comercios de Electrodomésticos y Artículos para el Hogar tiene como principal objetivo medir \nla evolución mensual de las ventas a los consumidores finales y proveer información estadística continua para el \nanálisis de coyuntura. \n\nLas ventas facturadas que se relevan corresponden a ",
    "columnas": [
@@ -14,6 +51,26 @@
     "tipo_de_precios",
     "grupo_de_articulos",
     "articulo",
+    "canal_de_venta",
+    "medio_de_pago",
+    "unidad_de_medida",
+    "valor"
+   ]
+  },
+  "encuesta_supermercados": {
+   "descripcion": "La Encuesta de supermercados presenta información sobre la evolución mensual de las ventas, con cobertura nacional y jurisdiccional (CABA, 24 partidos del Gran Buenos Aires, resto de Buenos Aires y las otras 22 provincias desagregadas).\n\nEste endpoint contiene información desde enero de 2017.\n\nPara ",
+   "columnas": [
+    "cuadro_web",
+    "periodo",
+    "anio",
+    "mes",
+    "tipo_de_indicador",
+    "tipo_de_indicador_descripcion",
+    "jurisdiccion_nom",
+    "jurisdiccion_cod",
+    "serie",
+    "tipo_de_precios",
+    "grupo_de_articulos",
     "canal_de_venta",
     "medio_de_pago",
     "unidad_de_medida",
