@@ -308,26 +308,24 @@ def _fmi():
     return {'paises': len(paises), 'arg': paises.get('ARG'), 'arg_serie_anios': len((arg_serie or {}).get('nom', {}))}
 
 
-# ---------- DEBUG temporal: portal del RIGI
-@fuente('rigi_debug')
-def _rigi_debug():
-    import re
-    out = {}
-    for u in ('https://www.argentina.gob.ar/economia/rigi',):
-        try: h = get(u, timeout=90)
-        except Exception:
-            h = get(u, timeout=90, insecure=True)
-        out['len'] = len(h)
-        out['urls'] = sorted(set(re.findall(r'(?:https?:)?//?[\w\-./%?=&]*(?:json|api|rigi|csv|xlsx|data)[\w\-./%?=&]*', h)))[:200]
-        out['scripts'] = re.findall(r'<script[^>]*src="([^"]+)"', h)[:80]
-        i = h.find('mdConf'); out['frag_conf'] = h[max(0, i-200):i+4000] if i >= 0 else ''
-        out['sheets'] = sorted(set(re.findall(r'[\w\-./:%?=&]*(?:spreadsheets|googleapis|gviz|sheets|docs\.google)[\w\-./%?=&]*', h)))[:50]
-        out['frag_aprob'] = ''
-        out['jsonld'] = [m[:4000] for m in re.findall(r'(\{[^<]{200,}\})', h)][:6]
-        out['data_attrs'] = re.findall(r'data-[\w-]+="[^"]{0,300}"', h)[:150]
-    _d = os.path.join(DATA, 'indec'); os.makedirs(_d, exist_ok=True)
-    json.dump(out, open(os.path.join(_d, 'rigi_debug.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
-    return {'len': out['len']}
+# ---------- Portal oficial del RIGI (argentina.gob.ar/economia/rigi): lee la misma planilla pública que usa el portal
+# (hojas "dataset" = proyectos aprobados y "evaluacion" = resumen de los que están en evaluación).
+RIGI_SHEET = '1eytHJrzUjIFOXI-P1Hx_wbmZiSqPxVle059Djdos6u8'
+
+@fuente('rigi_portal')
+def _rigi_portal():
+    import csv, io
+    out = {'fuente': 'Portal oficial del RIGI (argentina.gob.ar/economia/rigi)', 'descargado': estado['corrida']}
+    for hoja in ('dataset', 'evaluacion'):
+        u = f'https://docs.google.com/spreadsheets/d/{RIGI_SHEET}/gviz/tq?tqx=out:csv&sheet={hoja}'
+        txt = get(u, timeout=90)
+        out[hoja] = [r for r in csv.DictReader(io.StringIO(txt))]
+    if len(out['dataset']) < 10:
+        raise RuntimeError(f"pocas filas en el portal del RIGI: {len(out['dataset'])}")
+    save('rigi_portal.json', out)
+    _dbg = os.path.join(DATA, 'indec', 'rigi_debug.json')
+    if os.path.exists(_dbg): os.remove(_dbg)
+    return {'aprobados': len(out['dataset']), 'evaluacion_filas': len(out['evaluacion'])}
 
 
 # ---------- INDEC: Balanza de pagos (cuadros trimestrales cin_<trimestre romano>_<año>.xls).
